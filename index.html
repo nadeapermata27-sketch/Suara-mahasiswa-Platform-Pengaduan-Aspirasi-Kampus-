@@ -1,0 +1,584 @@
+<!-- ============ HTML ============ -->
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuaraMahasiswa - Wadah Aspirasi & Pengaduan Kampus</title>
+
+<!-- Tailwind CSS via CDN (utility classes) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          royal: { DEFAULT: '#3b5bfd', light: '#5b7bff', dark: '#2a44c9' },
+          emerald: { DEFAULT: '#10b981' },
+          amber: { DEFAULT: '#f59e0b' },
+        },
+        fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+      }
+    }
+  }
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<!-- File CSS terpisah -->
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="text-slate-200 min-h-screen pb-20">
+
+<!-- =========================================================
+     AUTH WRAPPER (Login / Daftar / Lupa Sandi)
+     Ditampilkan pertama kali sebelum masuk ke dashboard
+========================================================== -->
+<div id="auth-wrapper" class="min-h-screen flex items-center justify-center px-5 py-10 hero-glow">
+  <div class="w-full max-w-md">
+
+    <!-- Logo -->
+    <div class="flex items-center justify-center gap-2.5 mb-8">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-royal to-royal-dark flex items-center justify-center shadow-lg shadow-royal/30">
+        <i data-lucide="megaphone" class="w-5 h-5 text-white"></i>
+      </div>
+      <span class="font-display font-bold text-xl text-white">Suara<span class="text-royal-light">Mahasiswa</span></span>
+    </div>
+
+    <!-- ============ PANEL LOGIN ============ -->
+    <div id="panel-login" class="glass-strong rounded-3xl p-7 sm:p-9 animate-slide-up">
+      <h2 class="font-display text-2xl font-bold text-white mb-1">Masuk ke Akun</h2>
+      <p class="text-sm text-slate-400 mb-7">Pantau dan laporkan kendala fasilitas kampusmu.</p>
+
+      <form id="form-login" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-2">Email / NPM</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="login-email" type="text" required placeholder="nama@email.com"
+              class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-sm font-semibold text-slate-300">Kata Sandi</label>
+            <button type="button" id="link-lupa-sandi" class="text-xs font-semibold text-royal-light hover:text-royal-light/80 transition">Lupa sandi?</button>
+          </div>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="login-password" type="password" required placeholder="Masukkan kata sandi"
+              class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-11 py-3 text-sm text-slate-200 placeholder-slate-500">
+            <button type="button" data-toggle-for="login-password" class="toggle-password w-4 h-4 text-slate-500 absolute right-4 top-1/2 -translate-y-1/2">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i><span></span>
+        </p>
+
+        <button type="submit" id="btn-login" class="btn-primary text-white font-semibold w-full py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm mt-2">
+          <span id="btn-login-text" class="flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i> Masuk</span>
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-slate-400 mt-6">
+        Belum punya akun?
+        <button id="link-ke-daftar" class="text-royal-light font-semibold hover:text-royal-light/80 transition">Daftar sekarang</button>
+      </p>
+
+      <div class="mt-6 pt-5 border-t border-slate-700/50 text-center space-y-1.5">
+        <p class="text-xs text-slate-500">Akun demo mahasiswa: <span class="text-slate-400 font-medium">demo@uir.ac.id</span> / <span class="text-slate-400 font-medium">demo123</span></p>
+        <p class="text-xs text-slate-500">Akun demo admin: <span class="text-slate-400 font-medium">admin@uir.ac.id</span> / <span class="text-slate-400 font-medium">admin123</span></p>
+      </div>
+    </div>
+
+    <!-- ============ PANEL DAFTAR AKUN ============ -->
+    <div id="panel-daftar" class="glass-strong rounded-3xl p-7 sm:p-9 hidden animate-slide-up">
+      <h2 class="font-display text-2xl font-bold text-white mb-1">Buat Akun Baru</h2>
+      <p class="text-sm text-slate-400 mb-7">Daftar untuk mulai mengajukan dan memantau pengaduan.</p>
+
+      <form id="form-daftar" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-2">Nama Lengkap</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="daftar-nama" type="text" required placeholder="Nama lengkap kamu"
+              class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-2">Email</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="daftar-email" type="email" required placeholder="nama@email.com"
+              class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-2">Kata Sandi</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="daftar-password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+              class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-11 py-3 text-sm text-slate-200 placeholder-slate-500">
+            <button type="button" data-toggle-for="daftar-password" class="toggle-password w-4 h-4 text-slate-500 absolute right-4 top-1/2 -translate-y-1/2">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-2">Konfirmasi Kata Sandi</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="daftar-konfirmasi" type="password" required minlength="6" placeholder="Ulangi kata sandi"
+              class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+          </div>
+        </div>
+
+        <p id="daftar-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i><span></span>
+        </p>
+
+        <button type="submit" id="btn-daftar" class="btn-primary text-white font-semibold w-full py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm mt-2">
+          <span id="btn-daftar-text" class="flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4"></i> Daftar</span>
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-slate-400 mt-6">
+        Sudah punya akun?
+        <button id="link-ke-login-dari-daftar" class="text-royal-light font-semibold hover:text-royal-light/80 transition">Masuk di sini</button>
+      </p>
+    </div>
+
+    <!-- ============ PANEL LUPA SANDI ============ -->
+    <div id="panel-lupa" class="glass-strong rounded-3xl p-7 sm:p-9 hidden animate-slide-up">
+
+      <!-- Tahap 1: input email -->
+      <div id="lupa-tahap-1">
+        <button id="link-ke-login-dari-lupa" class="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition mb-5">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke halaman masuk
+        </button>
+        <h2 class="font-display text-2xl font-bold text-white mb-1">Lupa Kata Sandi?</h2>
+        <p class="text-sm text-slate-400 mb-7">Masukkan email akunmu, kami akan kirim kode verifikasi untuk atur ulang kata sandi.</p>
+
+        <form id="form-lupa-email" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-300 mb-2">Email Terdaftar</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="lupa-email" type="email" required placeholder="nama@email.com"
+                class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+            </div>
+          </div>
+
+          <p id="lupa-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i><span></span>
+          </p>
+
+          <button type="submit" id="btn-lupa-email" class="btn-primary text-white font-semibold w-full py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm mt-2">
+            <span id="btn-lupa-email-text" class="flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Kirim Kode Verifikasi</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Tahap 2: kode verifikasi + sandi baru -->
+      <div id="lupa-tahap-2" class="hidden">
+        <div class="flex items-center gap-2 text-xs text-emerald bg-emerald/10 border border-emerald/25 rounded-xl px-3.5 py-2.5 mb-6">
+          <i data-lucide="mail-check" class="w-4 h-4 shrink-0"></i>
+          <span>Kode verifikasi (simulasi): <strong id="kode-simulasi" class="tracking-wider"></strong></span>
+        </div>
+
+        <h2 class="font-display text-xl font-bold text-white mb-1">Atur Ulang Kata Sandi</h2>
+        <p class="text-sm text-slate-400 mb-6">Masukkan kode verifikasi dan kata sandi baru kamu.</p>
+
+        <form id="form-reset-password" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-300 mb-2">Kode Verifikasi</label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="reset-kode" type="text" required maxlength="6" placeholder="6 digit kode"
+                class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 tracking-widest">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-300 mb-2">Kata Sandi Baru</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="reset-password-baru" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+                class="w-full bg-slate-800/60 border border-slate-700 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+            </div>
+          </div>
+
+          <p id="reset-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i><span></span>
+          </p>
+
+          <button type="submit" class="btn-primary text-white font-semibold w-full py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm mt-2">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Simpan Kata Sandi Baru
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- =========================================================
+     APLIKASI UTAMA (muncul setelah login berhasil)
+========================================================== -->
+<div id="app-wrapper" class="hidden">
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="sticky top-0 z-40 glass-strong">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal to-royal-dark flex items-center justify-center shadow-lg shadow-royal/30">
+          <i data-lucide="megaphone" class="w-5 h-5 text-white"></i>
+        </div>
+        <span class="font-display font-bold text-lg text-white">Suara<span class="text-royal-light">Mahasiswa</span></span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#beranda" class="hover:text-white transition">Beranda</a>
+        <a id="nav-link-form" href="#form-pengaduan" class="only-mahasiswa hover:text-white transition">Ajukan Pengaduan</a>
+        <a href="#daftar-laporan" class="hover:text-white transition">Daftar Laporan</a>
+        <a id="nav-link-admin" href="#panel-admin" class="only-admin hidden hover:text-white transition">Panel Admin</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 pr-3 border-r border-slate-700">
+          <div class="w-8 h-8 rounded-full bg-royal/20 flex items-center justify-center">
+            <i data-lucide="user" class="w-4 h-4 text-royal-light"></i>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span id="navbar-nama-user" class="text-sm font-medium text-slate-200"></span>
+            <span id="navbar-role-badge" class="text-[10px] font-semibold uppercase tracking-wide text-royal-light"></span>
+          </div>
+        </div>
+        <button id="btn-logout" title="Keluar" class="w-9 h-9 rounded-xl glass flex items-center justify-center hover:bg-red-500/15 hover:text-red-400 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO / BANNER ===================== -->
+  <header id="beranda" class="relative hero-glow overflow-hidden">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-16 pb-12 sm:pt-24 sm:pb-16 relative z-10">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-2 text-xs font-semibold text-royal-light bg-royal/10 border border-royal/25 px-3 py-1.5 rounded-full mb-5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Kampus Responsif, Suara Terdengar
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-bold text-white leading-tight mb-4">
+          SuaraMahasiswa: <span class="text-transparent bg-clip-text bg-gradient-to-r from-royal-light to-emerald">Wadah Aspirasi & Pengaduan</span> Fasilitas Kampus
+        </h1>
+        <p class="text-slate-400 text-base sm:text-lg leading-relaxed mb-8">
+          Laporkan kendala fasilitas kampus—dari AC lab yang mati hingga Wi-Fi yang lemot—dan pantau progres perbaikannya secara transparan, real-time, dan terbuka untuk semua mahasiswa.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#form-pengaduan" class="only-mahasiswa btn-primary text-white font-semibold px-6 py-3 rounded-xl flex items-center gap-2 text-sm">
+            <i data-lucide="megaphone" class="w-4 h-4"></i> Ajukan Pengaduan Sekarang
+          </a>
+          <a href="#panel-admin" class="only-admin hidden glass text-slate-200 font-semibold px-6 py-3 rounded-xl flex items-center gap-2 text-sm hover:bg-slate-700/40 transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Kelola Pengguna
+          </a>
+          <a href="#daftar-laporan" class="glass text-slate-200 font-semibold px-6 py-3 rounded-xl flex items-center gap-2 text-sm hover:bg-slate-700/40 transition">
+            <i data-lucide="list-checks" class="w-4 h-4"></i> Lihat Semua Laporan
+          </a>
+        </div>
+      </div>
+
+      <!-- STATS COUNTER -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-14">
+        <div class="glass rounded-2xl p-5 flex items-center gap-4 card-hover">
+          <div class="stat-icon-wrap w-14 h-14 rounded-2xl bg-royal/15 flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-list" class="w-6 h-6 text-royal-light"></i>
+          </div>
+          <div>
+            <p id="stat-total" class="font-display text-3xl font-bold text-white">0</p>
+            <p class="text-sm text-slate-400">Total Laporan</p>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-5 flex items-center gap-4 card-hover">
+          <div class="stat-icon-wrap w-14 h-14 rounded-2xl bg-amber/15 flex items-center justify-center shrink-0">
+            <i data-lucide="loader-circle" class="w-6 h-6 text-amber"></i>
+          </div>
+          <div>
+            <p id="stat-proses" class="font-display text-3xl font-bold text-white">0</p>
+            <p class="text-sm text-slate-400">Diproses</p>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-5 flex items-center gap-4 card-hover">
+          <div class="stat-icon-wrap w-14 h-14 rounded-2xl bg-emerald/15 flex items-center justify-center shrink-0">
+            <i data-lucide="circle-check-big" class="w-6 h-6 text-emerald"></i>
+          </div>
+          <div>
+            <p id="stat-selesai" class="font-display text-3xl font-bold text-white">0</p>
+            <p class="text-sm text-slate-400">Selesai Diperbaiki</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
+
+    <!-- ===================== FORM PENGADUAN (khusus mahasiswa) ===================== -->
+    <section id="form-pengaduan" class="only-mahasiswa scroll-mt-24">
+      <div class="glass-strong rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-royal/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-10 h-10 rounded-xl bg-royal/15 flex items-center justify-center">
+              <i data-lucide="file-edit" class="w-5 h-5 text-royal-light"></i>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Ajukan Pengaduan Baru</h2>
+          </div>
+          <p class="text-slate-400 text-sm mb-8 ml-[52px]">Isi detail masalah selengkap mungkin agar tim sarana prasarana bisa menindaklanjuti dengan cepat.</p>
+
+          <form id="form-laporan" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Kategori Masalah</label>
+              <select id="input-kategori" required class="w-full bg-slate-800/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200">
+                <option value="" disabled selected>Pilih kategori...</option>
+                <option value="Fasilitas Kelas">Fasilitas Kelas</option>
+                <option value="Lab Komputer">Lab Komputer</option>
+                <option value="Akses Wi-Fi">Akses Wi-Fi</option>
+                <option value="Kamar Mandi">Kamar Mandi</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Lokasi Detail</label>
+              <input id="input-lokasi" type="text" required placeholder="Contoh: Lab Komputer A1 / Ruang Kelas 204"
+                class="w-full bg-slate-800/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Deskripsi Kerusakan</label>
+              <textarea id="input-deskripsi" required rows="3" placeholder="Contoh: AC Lab mati/panas, Proyektor buram, Wi-Fi ngelag/RTO..."
+                class="w-full bg-slate-800/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500 resize-none"></textarea>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-semibold text-slate-300 mb-2">Upload Bukti Foto</label>
+              <div id="dropzone" class="dropzone rounded-2xl p-8 text-center cursor-pointer">
+                <input id="input-foto" type="file" accept="image/*" class="hidden">
+                <div id="dropzone-empty" class="flex flex-col items-center gap-2">
+                  <div class="w-14 h-14 rounded-2xl bg-royal/10 flex items-center justify-center mb-1">
+                    <i data-lucide="camera" class="w-6 h-6 text-royal-light"></i>
+                  </div>
+                  <p class="text-sm text-slate-300 font-medium">Klik atau seret foto ke sini</p>
+                  <p class="text-xs text-slate-500">PNG, JPG hingga 5MB — opsional, kami sediakan foto contoh jika kosong</p>
+                </div>
+                <div id="dropzone-preview" class="hidden flex-col items-center gap-3">
+                  <img id="preview-img" class="w-28 h-28 object-cover rounded-xl border border-slate-700" />
+                  <p id="preview-name" class="text-xs text-slate-400"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-2 pt-2">
+              <button id="btn-submit" type="submit" class="btn-primary text-white font-semibold px-8 py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm w-full sm:w-auto">
+                <span id="btn-submit-text" class="flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Kirim Laporan</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PANEL ADMIN: MANAJEMEN PENGGUNA (khusus admin) ===================== -->
+    <section id="panel-admin" class="only-admin hidden scroll-mt-24">
+      <div class="glass-strong rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-72 h-72 bg-emerald/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-1">
+            <div class="w-10 h-10 rounded-xl bg-emerald/15 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald"></i>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Panel Admin — Manajemen Pengguna</h2>
+          </div>
+          <p class="text-slate-400 text-sm mb-8 ml-[52px]">Pantau akun mahasiswa terdaftar beserta jumlah laporan yang telah mereka ajukan.</p>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left text-slate-500 text-xs uppercase tracking-wide border-b border-slate-700/60">
+                  <th class="py-3 pr-4 font-semibold">Nama</th>
+                  <th class="py-3 pr-4 font-semibold">Email</th>
+                  <th class="py-3 pr-4 font-semibold">Total Laporan</th>
+                  <th class="py-3 pr-4 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-pengguna" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DAFTAR LAPORAN ===================== -->
+    <section id="daftar-laporan" class="scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-1">Daftar Laporan Mahasiswa</h2>
+          <p class="text-slate-400 text-sm">Transparansi penuh — pantau status penanganan setiap laporan yang masuk.</p>
+        </div>
+        <div id="filter-chips" class="flex flex-wrap gap-2">
+          <button data-filter="Semua" class="filter-chip active text-xs font-semibold px-3.5 py-2 rounded-full border border-slate-700 text-slate-300 transition">Semua</button>
+          <button data-filter="Diterima" class="filter-chip text-xs font-semibold px-3.5 py-2 rounded-full border border-slate-700 text-slate-300 transition">Diterima</button>
+          <button data-filter="Diproses" class="filter-chip text-xs font-semibold px-3.5 py-2 rounded-full border border-slate-700 text-slate-300 transition">Diproses</button>
+          <button data-filter="Selesai" class="filter-chip text-xs font-semibold px-3.5 py-2 rounded-full border border-slate-700 text-slate-300 transition">Selesai</button>
+        </div>
+      </div>
+
+      <div id="grid-laporan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards dirender oleh JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-5 sm:px-8 mt-20 pt-8 border-t border-slate-800/70 text-center text-slate-500 text-xs">
+    &copy; 2026 SuaraMahasiswa — Platform Pengaduan & Aspirasi Kampus. Dibangun untuk transparansi fasilitas kampus.
+  </footer>
+
+  <!-- ===================== MODAL DETAIL LAPORAN ===================== -->
+  <div id="modal-backdrop" class="fixed inset-0 modal-backdrop z-50 hidden items-center justify-center p-4">
+    <div id="modal-content" class="glass-strong rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto animate-slide-up">
+      <div class="relative">
+        <img id="modal-img" src="" class="w-full h-56 sm:h-72 object-cover rounded-t-3xl" />
+        <button id="btn-close-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-slate-900 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4.5 h-4.5 text-white"></i>
+        </button>
+        <span id="modal-badge-kategori" class="absolute top-4 left-4 text-xs font-semibold px-3 py-1.5 rounded-full"></span>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <h3 id="modal-lokasi" class="font-display text-xl sm:text-2xl font-bold text-white"></h3>
+          <select id="modal-select-status" title="Ubah status laporan" class="only-admin hidden text-xs font-semibold pl-3 pr-7 py-1.5 rounded-full shrink-0 border-0 cursor-pointer">
+            <option value="Diterima">Diterima</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+          <span id="modal-status-readonly" class="text-xs font-semibold px-3 py-1.5 rounded-full shrink-0"></span>
+        </div>
+        <p id="modal-tanggal" class="text-xs text-slate-500 mb-4 flex items-center gap-1.5"></p>
+        <p id="modal-deskripsi" class="text-slate-300 text-sm leading-relaxed mb-6"></p>
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <button id="btn-edit-laporan" class="hidden flex items-center gap-1.5 text-xs font-semibold text-royal-light bg-royal/10 hover:bg-royal/20 border border-royal/25 rounded-xl px-4 py-2.5 transition">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Laporan
+          </button>
+          <button id="btn-hapus-laporan" class="hidden flex items-center gap-1.5 text-xs font-semibold text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 rounded-xl px-4 py-2.5 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Laporan
+          </button>
+        </div>
+        <p id="modal-aksi-info" class="hidden text-xs text-slate-500 mb-4"></p>
+
+        <div class="border-t border-slate-700/60 pt-6">
+          <h4 class="font-display font-bold text-white mb-4 flex items-center gap-2">
+            <i data-lucide="message-square-text" class="w-4.5 h-4.5 text-royal-light"></i>
+            Diskusi & Tanggapan
+          </h4>
+
+          <div id="modal-komentar-list" class="space-y-3 mb-5 max-h-56 overflow-y-auto pr-1"></div>
+
+          <form id="form-komentar" class="flex items-start gap-2">
+            <input id="input-komentar" type="text" placeholder="Tulis komentar atau tanggapan..." required
+              class="flex-1 bg-slate-800/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+            <button type="submit" class="btn-primary text-white font-semibold px-5 py-3 rounded-xl flex items-center gap-1.5 text-sm shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Kirim</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== MODAL EDIT LAPORAN ===================== -->
+<div id="modal-edit-backdrop" class="fixed inset-0 modal-backdrop z-[65] hidden items-center justify-center p-4">
+  <div class="glass-strong rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto animate-slide-up p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+        <i data-lucide="pencil" class="w-5 h-5 text-royal-light"></i> Edit Laporan
+      </h3>
+      <button id="btn-close-edit-modal" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition">
+        <i data-lucide="x" class="w-4 h-4 text-slate-300"></i>
+      </button>
+    </div>
+
+    <form id="form-edit-laporan" class="space-y-4">
+      <input type="hidden" id="edit-id" />
+      <div>
+        <label class="block text-sm font-semibold text-slate-300 mb-2">Kategori Masalah</label>
+        <select id="edit-kategori" required class="w-full bg-slate-800/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200">
+          <option value="Fasilitas Kelas">Fasilitas Kelas</option>
+          <option value="Lab Komputer">Lab Komputer</option>
+          <option value="Akses Wi-Fi">Akses Wi-Fi</option>
+          <option value="Kamar Mandi">Kamar Mandi</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-300 mb-2">Lokasi Detail</label>
+        <input id="edit-lokasi" type="text" required class="w-full bg-slate-800/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-300 mb-2">Deskripsi Kerusakan</label>
+        <textarea id="edit-deskripsi" required rows="3" class="w-full bg-slate-800/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500 resize-none"></textarea>
+      </div>
+
+      <p class="text-xs text-slate-500 -mt-1">Foto laporan tidak diubah lewat form ini. Status bisa diganti langsung lewat dropdown di halaman detail.</p>
+
+      <div class="flex gap-3 pt-2">
+        <button type="button" id="btn-batal-edit" class="flex-1 text-sm font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-xl py-3 transition">Batal</button>
+        <button type="submit" id="btn-simpan-edit" class="flex-1 btn-primary text-white font-semibold rounded-xl py-3 flex items-center justify-center gap-2 text-sm">
+          <span id="btn-simpan-edit-text" class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> Simpan Perubahan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL KONFIRMASI HAPUS ===================== -->
+<div id="modal-hapus-backdrop" class="fixed inset-0 modal-backdrop z-[65] hidden items-center justify-center p-4">
+  <div class="glass-strong rounded-3xl max-w-sm w-full animate-slide-up p-6 sm:p-7 text-center">
+    <div class="w-14 h-14 rounded-2xl bg-red-500/15 flex items-center justify-center mx-auto mb-4">
+      <i data-lucide="trash-2" class="w-6 h-6 text-red-400"></i>
+    </div>
+    <h3 class="font-display text-lg font-bold text-white mb-2">Hapus Laporan Ini?</h3>
+    <p class="text-sm text-slate-400 mb-6">Tindakan ini tidak dapat dibatalkan. Laporan beserta seluruh komentarnya akan dihapus permanen.</p>
+    <div class="flex gap-3">
+      <button id="btn-batal-hapus" class="flex-1 text-sm font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-xl py-3 transition">Batal</button>
+      <button id="btn-konfirmasi-hapus" class="flex-1 text-sm font-semibold text-white bg-red-500 hover:bg-red-600 rounded-xl py-3 transition">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOAST NOTIFIKASI (global) ===================== -->
+<div id="toast-container" class="fixed top-20 right-4 sm:right-6 z-[60] flex flex-col gap-3"></div>
+
+<!-- File JavaScript terpisah -->
+<script src="script.js"></script>
+</body>
+</html>
